@@ -45,24 +45,6 @@ A comprehensive Flask-based web application that performs intelligent emotion de
 - Responsive design for all screen sizes
 - Color-coded results (success/error states)
 
-## 📸 Screenshots
-
-### Text Analysis Interface
-![Text Analysis](screenshots/text-analysis.png)
-*Real-time emotion detection with translation preview*
-
-### Audio Processing
-![Audio Upload](screenshots/audio-upload.png)
-*Drag-and-drop audio upload with language selection*
-
-### Image OCR
-![Image OCR](screenshots/image-ocr.png)
-*Extract and translate text from images*
-
-### Results Display
-![Results](screenshots/results.png)
-*Comprehensive emotion analysis with AI-powered explanations*
-
 ## 🖥️ User Interface Features
 
 - **Intuitive Tab Navigation**: Seamlessly switch between Text, Audio, and Image analysis modes
