@@ -1,0 +1,15 @@
+flask
+langdetect
+transformers
+torch
+sentencepiece
+openai-whisper
+pytesseract
+Pillow
+opencv-python
+faster-whisper
+huggingface-hub
+paddleocr
+soundfile
+python-multipart
+langid

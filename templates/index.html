@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emotion Analysis App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            /* background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); */
+            background: white;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            width:800px ;
+            max-width:800px;
+            min-height: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            background: none;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .tab.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .tab:hover {
+            background: #e9ecef;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 16px;
+            resize: vertical;
+            min-height: 120px;
+            transition: border-color 0.3s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-label {
+            display: block;
+            padding: 15px;
+            border: 2px dashed #667eea;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9ff;
+        }
+
+        .file-label:hover {
+            background: #e8f0ff;
+            border-color: #5a6fd8;
+        }
+
+        .file-label.dragover {
+            background: #e8f0ff;
+            border-color: #5a6fd8;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: auto;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result {
+            /* margin-top: 30px; */
+            padding: 20px;
+            border-radius: 10px;
+            display: none;
+        }
+        .result.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .result.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .result .emotion-badge {
+            display: inline-block;
+            font-size: x-large;
+            padding: 10px 10px;
+            border-radius: 10px;
+            background: #667eea;
+            color: white;
+        }
+        .result p {
+            margin: 10px 0 0 0;
+            font-size: 1em;
+            color: #222;
+        }
+
+        .emotion-badge {
+            display: inline-block;
+            font-size: x-large;
+            padding: 10px 10px;
+            border-radius: 10px;
+            font-weight: 600;
+            margin: 10px 0;
+            background: #667eea;
+            color: white;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .supported-langs {
+            font-size: 14px;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .styled-dropdown {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            font-size: 16px;
+            background: #f8f9ff;
+            color: #333;
+            margin-top: 5px;
+            margin-bottom: 0;
+            transition: border-color 0.3s ease;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            box-shadow: 0 2px 8px rgba(102,126,234,0.05);
+        }
+        .styled-dropdown:focus {
+            outline: none;
+            border-color: #667eea;
+            background: #e8f0ff;
+        }
+        .translated-preview {
+            margin-bottom: 18px;
+            padding: 12px 16px;
+            background: #f4f4f4;
+            border-radius: 8px;
+            font-size: 16px;
+            color: #222;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 8px rgba(102,126,234,0.07);
+            word-break: break-word;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎭 Cross-Language Emotion Analysis</h1>
+            <p>Analyze emotions in text, audio, or images</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('text')">📝 Text</button>
+            <button class="tab" onclick="showTab('audio')">🎵 Audio</button>
+            <button class="tab" onclick="showTab('image')">🖼️ Image</button>
+        </div>
+
+        <div id="text-tab" class="tab-content active">
+            <div class="form-group">
+                <label for="text-input">Enter your text:</label>
+                <textarea id="text-input" placeholder="Type or paste your text here..."></textarea>
+                <div class="supported-langs">Supported languages: English, Hindi, Kannada, Telugu, Bengali</div>
+            </div>
+            <div class="form-group">
+                <label for="target-lang">Translate text into:</label>
+                <select id="target-lang" class="styled-dropdown">
+                    <option value="en">English</option>
+                    <option value="hi">Hindi</option>
+                    <option value="kn">Kannada</option>
+                    <option value="te">Telugu</option>
+                    <option value="bn">Bengali</option>
+                </select>
+            </div>
+            <div id="translated-text-preview" class="translated-preview" style="display:none;"></div>
+            <div class="form-group" style="text-align:center;">
+                <button class="btn" onclick="analyzeText()">Analyze Emotion</button>
+            </div>
+        </div>
+
+        <!-- <div id="audio-tab" class="tab-content">
+            <div class="form-group">
+                <label for="audio-file">Upload audio file:</label>
+                <input type="file" id="audio-file" class="file-input" accept="audio/*">
+                <label for="audio-file" class="file-label" id="audio-label">
+                  
+                    <div>🎵 Click to upload or drag audio file here</div>
+                    <div style="font-size: 14px; margin-top: 10px; color: #666;">
+                        Supported formats: MP3, WAV, M4A, etc.
+                    </div>
+                </label>
+            </div>
+            <div class="form-group" style="text-align:center;">
+            <label for="spoken_lang">Spoken Language:</label>
+<select id="spoken_lang" name="spoken_lang">
+  <option value="">Auto Detect</option>
+  <option value="en">English</option>
+  <option value="hi">Hindi</option>
+  <option value="te">Telugu</option>
+  <option value="kn">Kannada</option>
+  <option value="bn">Bengali</option>
+</select>
+
+                <button class="btn" id="record-btn" type="button" onclick="toggleRecording()">🎤 Record</button>
+                <button class="btn" id="stop-btn" type="button" style="display:none; background:#ff6b6b;" onclick="stopRecording()">■ Stop</button>
+                <button class="btn" id="play-btn" type="button" style="display:none; background:#67e8a0;" onclick="playRecording()">▶ Play</button>
+                <button class="btn" id="analyze-record-btn" type="button" style="display:none;" onclick="analyzeRecordedAudio()">Analyze Recording</button>
+            </div>
+            <audio id="audio-preview" controls style="display:none; width:100%; margin-top:10px;"></audio>
+            <div id="audio-transcription" class="translated-preview" style="display:none; margin-top: 20px;"></div>
+        </div> -->
+
+        <div id="audio-tab" class="tab-content">
+    <div class="form-group">
+        <label for="audio-file">Upload audio file:</label>
+        <input type="file" id="audio-file" class="file-input" accept="audio/*">
+        <label for="audio-file" class="file-label" id="audio-label">
+            <div>🎵 Click to upload or drag audio file here</div>
+            <div style="font-size: 14px; margin-top: 10px; color: #666;">
+                Supported formats: MP3, WAV, M4A, etc.
+            </div>
+        </label>
+    </div>
+    
+    <div class="form-group">
+        <label for="spoken_lang">Spoken Language:</label>
+        <select id="spoken_lang" name="spoken_lang" class="styled-dropdown">
+            <option value="">Auto Detect</option>
+            <option value="en">English</option>
+            <option value="hi">Hindi</option>
+            <option value="te">Telugu</option>
+            <option value="kn">Kannada</option>
+            <option value="bn">Bengali</option>
+        </select>
+    </div>
+    
+    <div class="form-group">
+        <label for="audio-target-lang">Translate to:</label>
+        <select id="audio-target-lang" class="styled-dropdown">
+            <option value="en">English</option>
+            <option value="hi">Hindi</option>
+            <option value="kn">Kannada</option>
+            <option value="te">Telugu</option>
+            <option value="bn">Bengali</option>
+        </select>
+    </div>
+    
+    <!-- MISSING ANALYZE BUTTON FOR UPLOADED FILES -->
+    <div class="form-group" style="text-align:center;">
+        <button class="btn" onclick="analyzeAudio()">🎵 Analyze Audio File</button>
+    </div>
+    
+    <hr style="margin: 30px 0; border: 1px solid #eee;">
+    
+    <!-- Recording Section -->
+    <!-- <div class="form-group" style="text-align:center;">
+        <h3>Or Record Audio:</h3>
+        <button class="btn" id="record-btn" type="button" onclick="toggleRecording()">🎤 Record</button>
+        <button class="btn" id="stop-btn" type="button" style="display:none; background:#ff6b6b;" onclick="stopRecording()">■ Stop</button>
+        <button class="btn" id="play-btn" type="button" style="display:none; background:#67e8a0;" onclick="playRecording()">▶ Play</button>
+        <button class="btn" id="analyze-record-btn" type="button" style="display:none;" onclick="analyzeRecordedAudio()">Analyze Recording</button>
+    </div> -->
+    
+    <audio id="audio-preview" controls style="display:none; width:100%; margin-top:10px;"></audio>
+    <div id="audio-transcription" class="translated-preview" style="display:none; margin-top: 20px;"></div>
+</div>
+
+        <div id="image-tab" class="tab-content">
+            <div class="form-group">
+                <label for="image-file">Upload image file:</label>
+                <input type="file" id="image-file" class="file-input" accept="image/*">
+                <label for="image-file" class="file-label" id="image-label">
+                    <div>🖼️ Click to upload or drag image file here</div>
+                    <div style="font-size: 14px; margin-top: 10px; color: #666;">
+                        Supported formats: JPG, PNG, GIF, etc.
+                    </div>
+                </label>
+            </div>
+            <button class="btn" onclick="analyzeImage()">Extract Text & Analyze</button>
+            <div id="ocr-output-section" style="margin-top: 30px; display: none;">
+    <label for="ocr-text">Extracted Text (Original Language):</label>
+
+    <div id="ocr-text" class="translated-preview"></div>
+
+    <div class="form-group">
+        <label for="ocr-translate-lang">Translate Extracted Text to:</label>
+        <select id="ocr-translate-lang" class="styled-dropdown">
+            <option value="en">English</option>
+            <option value="hi">Hindi</option>
+            <option value="kn">Kannada</option>
+            <option value="te">Telugu</option>
+            <option value="bn">Bengali</option>
+        </select>
+    </div>
+    <div class="form-group" style="text-align:center;">
+        <button class="btn" onclick="translateExtractedText()">Translate Text</button>
+    </div>
+    <div id="ocr-translation-result" class="translated-preview" style="display: none;"></div>
+</div>
+        
+
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <div>Analyzing...</div>
+        </div>
+
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+        function showTab(tabName) {
+    const tabs = document.querySelectorAll('.tab');
+    const contents = document.querySelectorAll('.tab-content');
+
+    tabs.forEach(tab => tab.classList.remove('active'));
+    contents.forEach(content => content.classList.remove('active'));
+
+    document.getElementById(`${tabName}-tab`).classList.add('active');
+    document.querySelector(`.tab[onclick="showTab('${tabName}')"]`).classList.add('active');
+
+    // ✅ Hide the result box on tab switch
+    const resultBox = document.getElementById('result');
+    resultBox.style.display = 'none';
+    resultBox.innerHTML = '';
+
+    // ✅ Also hide translated preview if present
+    const preview = document.getElementById('translated-text-preview');
+    if (preview) preview.style.display = 'none';
+}
+
+
+        function showLoading() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('result').style.display = 'none';
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+        }
+
+       function showResult(data, isError = false) {
+    const resultDiv = document.getElementById('result');
+    const translatedPreview = document.getElementById('translated-text-preview');
+
+    if (isError || data.error) {
+        resultDiv.style.display = 'block';
+        resultDiv.className = 'result error';
+        resultDiv.innerHTML = `<strong>Error:</strong> ${data.error || data}`;
+        translatedPreview.style.display = 'none';
+        return;
+    }
+
+    // Show translated input text (if applicable)
+    if (data.translated_text) {
+        translatedPreview.style.display = 'block';
+        translatedPreview.innerHTML = `<strong>Translated Text:</strong><br>${data.translated_text}`;
+    } else {
+        translatedPreview.style.display = 'none';
+    }
+
+    // Show emotion and explanation(s)
+    resultDiv.style.display = 'block';
+    resultDiv.className = 'result success';
+    resultDiv.innerHTML = `
+        <div class="emotion-badge">${data.emotion.toUpperCase()}</div>
+        <p><strong>Explanation (Detected Language):</strong><br>${data.explanation}</p>
+        ${
+            data.explanation_translated &&
+            data.explanation_translated !== data.explanation
+                ? `<p><strong>Explanation (${document.getElementById('target-lang').value.toUpperCase()}):</strong><br>${data.explanation_translated}</p>`
+                : ''
+        }
+    `;
+}
+
+        async function analyzeText() {
+            const text = document.getElementById('text-input').value.trim();
+            const targetLang = document.getElementById('target-lang').value;
+            if (!text) {
+                showResult('Please enter some text to analyze.', true);
+                return;
+            }
+
+            showLoading();
+            
+            const formData = new FormData();
+            formData.append('type', 'text');
+            formData.append('text', text);
+            formData.append('target_lang', targetLang);
+
+            try {
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showResult(data);
+                } else {
+                    showResult(data.error || 'An error occurred during analysis.', true);
+                }
+            } catch (error) {
+                showResult('Network error. Please try again.', true);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        let mediaRecorder;
+        let recordedChunks = [];
+        let recordedBlob = null;
+        let audioMimeType = '';
+
+        function getSupportedMimeType() {
+            const possibleTypes = [
+                'audio/webm;codecs=opus',
+                'audio/webm',
+                'audio/ogg;codecs=opus',
+                'audio/ogg',
+                'audio/wav'
+            ];
+            for (const type of possibleTypes) {
+                if (MediaRecorder.isTypeSupported(type)) {
+                    return type;
+                }
+            }
+            return '';
+        }
+
+        function toggleRecording() {
+            recordedChunks = [];
+            recordedBlob = null;
+            document.getElementById('audio-preview').style.display = 'none';
+            document.getElementById('play-btn').style.display = 'none';
+            document.getElementById('analyze-record-btn').style.display = 'none';
+            document.getElementById('record-btn').style.display = 'none';
+            document.getElementById('stop-btn').style.display = 'inline-block';
+            navigator.mediaDevices.getUserMedia({ audio: true })
+                .then(stream => {
+                    audioMimeType = getSupportedMimeType();
+                    if (!audioMimeType) {
+                        alert('No supported audio recording format found in your browser.');
+                        document.getElementById('record-btn').style.display = 'inline-block';
+                        document.getElementById('stop-btn').style.display = 'none';
+                        return;
+                    }
+                    mediaRecorder = new MediaRecorder(stream, { mimeType: audioMimeType });
+                    mediaRecorder.start();
+                    mediaRecorder.ondataavailable = function(e) {
+                        if (e.data.size > 0) recordedChunks.push(e.data);
+                    };
+                    mediaRecorder.onstop = function() {
+                        recordedBlob = new Blob(recordedChunks, { type: audioMimeType });
+                        document.getElementById('play-btn').style.display = 'inline-block';
+                        document.getElementById('analyze-record-btn').style.display = 'inline-block';
+                        document.getElementById('record-btn').style.display = 'inline-block';
+                        document.getElementById('stop-btn').style.display = 'none';
+                        // Show preview
+                        const audioURL = URL.createObjectURL(recordedBlob);
+                        const audioPreview = document.getElementById('audio-preview');
+                        audioPreview.src = audioURL;
+                        audioPreview.style.display = 'block';
+                    };
+                })
+                .catch(err => {
+                    alert('Microphone access denied or not available.');
+                    document.getElementById('record-btn').style.display = 'inline-block';
+                    document.getElementById('stop-btn').style.display = 'none';
+                });
+        }
+
+        function stopRecording() {
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                mediaRecorder.stop();
+            }
+        }
+
+        function playRecording() {
+            if (recordedBlob) {
+                const audioPreview = document.getElementById('audio-preview');
+                audioPreview.src = URL.createObjectURL(recordedBlob);
+                audioPreview.play();
+            }
+        }
+
+async function analyzeAudio() {
+    const fileInput = document.getElementById('audio-file');
+    if (!fileInput.files[0]) {
+        showResult('Please select an audio file.', true);
+        return;
+    }
+
+    showLoading();
+    
+    // Get both target language and spoken language
+    const targetLang = document.getElementById('audio-target-lang').value;
+    const spokenLang = document.getElementById('spoken_lang').value;
+    
+    console.log(`Analyzing with spoken_lang: ${spokenLang}, target_lang: ${targetLang}`);
+    
+    const formData = new FormData();
+    formData.append('type', 'audio');
+    formData.append('file', fileInput.files[0]);
+    formData.append('target_lang', targetLang);
+    formData.append('spoken_lang', spokenLang);
+
+    try {
+        const response = await fetch('/analyze', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            // Show transcribed text
+            const audioTextDiv = document.getElementById('audio-transcription');
+            if (data.original_text) {
+                audioTextDiv.style.display = 'block';
+                audioTextDiv.innerHTML = `<strong>Transcribed Text (${data.detected_language || 'Original'}):</strong><br>${data.original_text}`;
+            }
+            showResult(data);
+        } else {
+            showResult(data.error || 'An error occurred during analysis.', true);
+        }
+    } catch (error) {
+        showResult('Network error. Please try again.', true);
+    } finally {
+        hideLoading();
+    }
+}
+
+// Updated analyzeRecordedAudio function
+async function analyzeRecordedAudio() {
+    const audioBlob = recordedBlob;
+    if (!audioBlob) {
+        alert("No recorded audio found.");
+        return;
+    }
+
+    showLoading();
+
+    // Get languages from the audio tab dropdowns
+    const targetLang = document.getElementById('audio-target-lang').value;
+    const spokenLang = document.getElementById('spoken_lang').value;
+    
+    console.log(`Recording analysis with spoken_lang: ${spokenLang}, target_lang: ${targetLang}`);
+
+    const formData = new FormData();
+    formData.append("type", "audio");
+    formData.append("file", audioBlob, "recorded_audio.wav"); 
+    formData.append("target_lang", targetLang);
+    formData.append("spoken_lang", spokenLang);
+
+    try {
+        const response = await fetch('/analyze', {
+            method: 'POST',
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            const audioTextDiv = document.getElementById('audio-transcription');
+            if (data.original_text) {
+                audioTextDiv.style.display = 'block';
+                audioTextDiv.innerHTML = `<strong>Transcribed Text (${data.detected_language || 'Original'}):</strong><br>${data.original_text}`;
+            } else {
+                audioTextDiv.style.display = 'none';
+            }
+            showResult(data);
+        } else {
+            showResult(data.error || 'An error occurred during analysis.', true);
+        }
+    } catch (err) {
+        showResult('Error analyzing recorded audio.', true);
+    } finally {
+        hideLoading();
+    }
+}
+let lastExtractedText = '';
+
+async function analyzeImage() {
+    const fileInput = document.getElementById('image-file');
+    if (!fileInput.files[0]) {
+        showResult('Please select an image file.', true);
+        return;
+    }
+
+    showLoading();
+    
+    const formData = new FormData();
+    formData.append('type', 'image');
+    formData.append('file', fileInput.files[0]);
+    formData.append('target_lang', document.getElementById('target-lang').value);  // Optional, reused
+
+    try {
+        const response = await fetch('/analyze', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            showResult(data);
+            lastExtractedText = data.original_text || '';
+            document.getElementById('ocr-text').innerText = lastExtractedText;
+            document.getElementById('ocr-output-section').style.display = 'block';
+            document.getElementById('ocr-translation-result').style.display = 'none';
+        } else {
+            showResult(data.error || 'An error occurred during analysis.', true);
+            document.getElementById('ocr-output-section').style.display = 'none';
+        }
+    } catch (error) {
+        showResult('Network error. Please try again.', true);
+        document.getElementById('ocr-output-section').style.display = 'none';
+    } finally {
+        hideLoading();
+    }
+}
+
+async function translateExtractedText() {
+    const targetLang = document.getElementById('ocr-translate-lang').value;
+
+    if (!lastExtractedText.trim()) {
+        alert("No text extracted to translate.");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('type', 'text');
+    formData.append('text', lastExtractedText);
+    formData.append('target_lang', targetLang);
+
+    showLoading();
+
+    try {
+        const response = await fetch('/analyze', {
+            method: 'POST',
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            // ✅ Show only the translation preview without touching emotion + explanation
+            document.getElementById('ocr-translation-result').style.display = 'block';
+            document.getElementById('ocr-translation-result').innerHTML = `
+                <strong>Translated Text (${targetLang.toUpperCase()}):</strong><br>
+                ${data.translated_text}
+            `;
+        } else {
+            alert(data.error || 'Failed to translate extracted text.');
+        }
+    } catch (error) {
+        alert("Network error while translating extracted text.");
+    } finally {
+        hideLoading();
+    }
+}
+
+
+        // File drag and drop functionality
+        function setupFileDragDrop(inputId, labelId) {
+            const input = document.getElementById(inputId);
+            const label = document.getElementById(labelId);
+            
+            label.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                label.classList.add('dragover');
+            });
+            
+            label.addEventListener('dragleave', () => {
+                label.classList.remove('dragover');
+            });
+            
+            label.addEventListener('drop', (e) => {
+                e.preventDefault();
+                label.classList.remove('dragover');
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    input.files = files;
+                    label.innerHTML = `<div>✅ ${files[0].name}</div>`;
+                }
+            });
+            
+            input.addEventListener('change', () => {
+                if (input.files.length > 0) {
+                    label.innerHTML = `<div>✅ ${input.files[0].name}</div>`;
+                }
+            });
+        }
+
+        // Initialize drag and drop
+        setupFileDragDrop('audio-file', 'audio-label');
+        setupFileDragDrop('image-file', 'image-label');
+    </script>
+</body>
+</html> 
